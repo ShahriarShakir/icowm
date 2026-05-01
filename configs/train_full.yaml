@@ -1,0 +1,103 @@
+# ─── ICOWM Full Training Config (ResNet-18 encoder, 128×128) ───────────
+# Main experiment config.
+_base_: base.yaml
+
+seed: 42
+
+data:
+  dataset: "npz"
+  data_dir: "./data/icowm_synthetic"
+  clip_length: 16
+  frame_stride: 1
+  resolution: 128
+  channels: 3
+  batch_size: 16        # smaller batch for 128×128 on single GPU
+  num_workers: 8
+  pin_memory: true
+
+model:
+  encoder_type: "resnet18"
+  encoder_dim: 512
+  latent_dim: 256
+  use_factorization: true
+  use_nuisance: true
+  use_memory: true
+  use_policy_head: false
+  use_decoder: true
+
+  decoder:
+    type: "upconv"
+
+  dynamics:
+    type: "gru"
+    hidden_dim: 512
+    num_layers: 2
+    action_dim: 0
+    action_conditioned: false
+
+  memory:
+    capacity: 128
+    key_dim: 256
+    retrieval_threshold: 0.3
+
+intervention:
+  types:
+    - "static_rectangle"
+    - "moving_occluder"
+    - "blob_cutout"
+    - "texture_overlay"
+    - "partial_reveal"
+    - "background_distractor"
+    - "camera_jitter"
+  severity_min: 0.1
+  severity_max: 0.7
+  curriculum:
+    enabled: true
+    warmup_epochs: 10
+    start_severity: 0.1
+    end_severity: 0.7
+
+losses:
+  lambda_pred: 1.0
+  lambda_oic: 2.0
+  lambda_vis: 0.5
+  lambda_reapp: 1.0
+  lambda_nuis: 0.1
+  lambda_plan: 0.0         # no policy head in main config
+  lambda_recon: 0.5        # reconstruction loss for decoder
+  pred_mode: "mse"
+  oic_mode: "cosine"
+
+training:
+  epochs: 200
+  optimizer: "adamw"
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+  betas: [0.9, 0.999]
+  grad_clip: 1.0
+  amp: true
+  scheduler: "cosine"
+  warmup_steps: 1000
+  val_every: 5
+  log_every: 50
+  save_every: 10
+
+evaluation:
+  severity_bins: [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]
+  occlusion_lengths: [2, 4, 8, 16]
+  num_eval_batches: 100
+
+paths:
+  output_dir: "./outputs/full_training"
+  checkpoint_dir: "./outputs/full_training/checkpoints"
+  log_dir: "./outputs/full_training/logs"
+  figure_dir: "./outputs/full_training/figures"
+  table_dir: "./outputs/full_training/tables"
+
+logging:
+  backend: "tensorboard"
+  project: "icowm"
+  run_name: "full_resnet18_movic_128"
+  log_latent_stats: true
+  log_images: true
+  image_log_every: 200

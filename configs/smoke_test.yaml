@@ -1,0 +1,22 @@
+# ─── Smoke test config ─── Quick 2-epoch CPU test
+_base_: train_full.yaml
+
+data:
+  dataset: "synthetic"
+  data_dir: "/tmp/icowm_test_gen"
+  batch_size: 2
+  num_workers: 0
+  resolution: 128
+
+training:
+  epochs: 2
+  amp: false
+  save_every: 1
+  val_every: 1
+  warmup_steps: 0
+
+paths:
+  output_dir: "/tmp/icowm_smoke_train"
+
+logging:
+  backend: "csv"

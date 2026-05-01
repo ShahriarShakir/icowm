@@ -1,0 +1,109 @@
+# ─── base config ────────────────────────────────────────────────────
+# ICOWM: Intervention-Consistent Occlusion World Model
+# All paths relative to repo root.  Override per-experiment via merges.
+
+seed: 42
+
+# ── data ────────────────────────────────────────────────────────────
+data:
+  clip_length: 16           # T in [B,T,C,H,W]
+  frame_stride: 1
+  resolution: 64            # square HxW
+  channels: 3
+  batch_size: 32
+  num_workers: 4
+  pin_memory: true
+
+# ── model ───────────────────────────────────────────────────────────
+model:
+  encoder_type: "convnet"   # "convnet" | "vit_tiny"
+  encoder_dim: 256          # output feature dim from encoder
+  latent_dim: 128           # per-channel latent dim
+  use_factorization: true
+  use_nuisance: false       # 3rd z_nuis channel
+  use_memory: false         # lightweight key-value memory bank
+  use_policy_head: false    # planning proxy head
+
+  dynamics:
+    type: "gru"             # "gru" | "lstm" | "transformer"
+    hidden_dim: 256
+    num_layers: 1
+    action_dim: 0           # 0 = no action conditioning
+    action_conditioned: false
+
+  memory:
+    capacity: 64
+    key_dim: 128
+    retrieval_threshold: 0.3
+
+  policy_head:
+    mode: "value"           # "value" | "action_logits"
+    action_dim: 4
+    hidden_dim: 128
+
+# ── intervention ────────────────────────────────────────────────────
+intervention:
+  types:                    # list of active intervention types
+    - "static_rectangle"
+    - "moving_occluder"
+    - "blob_cutout"
+    - "texture_overlay"
+    - "partial_reveal"
+    - "background_distractor"
+    - "camera_jitter"
+  severity_min: 0.1
+  severity_max: 0.7
+  curriculum:
+    enabled: false
+    warmup_epochs: 5
+    start_severity: 0.1
+    end_severity: 0.7
+
+# ── losses ──────────────────────────────────────────────────────────
+losses:
+  lambda_pred: 1.0          # predictive latent loss
+  lambda_oic: 2.0           # OIC consistency loss (main novelty)
+  lambda_vis: 0.5           # visible-channel sensitivity
+  lambda_reapp: 1.0         # reappearance recovery
+  lambda_nuis: 0.1          # nuisance decorrelation
+  lambda_plan: 0.5          # planning consistency
+  pred_mode: "mse"          # "mse" | "cosine"
+  oic_mode: "cosine"        # "cosine" | "mse"
+
+# ── training ────────────────────────────────────────────────────────
+training:
+  epochs: 100
+  optimizer: "adamw"
+  lr: 3.0e-4
+  weight_decay: 1.0e-4
+  betas: [0.9, 0.999]
+  grad_clip: 1.0
+  amp: true                 # mixed precision
+  scheduler: "cosine"
+  warmup_steps: 500
+  val_every: 5              # epochs
+  log_every: 100            # steps
+  save_every: 10            # epochs
+
+# ── evaluation ──────────────────────────────────────────────────────
+evaluation:
+  severity_bins: [0.0, 0.2, 0.4, 0.6, 0.8, 1.0]
+  occlusion_lengths: [2, 4, 8, 16]
+  num_eval_batches: 50
+
+# ── paths ───────────────────────────────────────────────────────────
+paths:
+  output_dir: "outputs"
+  checkpoint_dir: "outputs/checkpoints"
+  log_dir: "outputs/logs"
+  figure_dir: "outputs/figures"
+  table_dir: "outputs/tables"
+
+# ── logging ─────────────────────────────────────────────────────────
+logging:
+  backend: "tensorboard"    # "tensorboard" | "wandb" | "csv"
+  project: "icowm"
+  run_name: "base"
+  log_latent_stats: true
+  log_images: true
+  image_log_every: 500      # steps

@@ -1,0 +1,25 @@
+# Stage 1 training: core factorization + OIC + predictive loss
+# No memory, no policy head, no planning consistency
+
+_base_: "base.yaml"
+
+model:
+  use_factorization: true
+  use_nuisance: false
+  use_memory: false
+  use_policy_head: false
+
+losses:
+  lambda_pred: 1.0
+  lambda_oic: 2.0
+  lambda_vis: 0.5
+  lambda_reapp: 1.0
+  lambda_nuis: 0.0
+  lambda_plan: 0.0
+
+training:
+  epochs: 50
+  lr: 3.0e-4
+
+logging:
+  run_name: "stage1_factorization"

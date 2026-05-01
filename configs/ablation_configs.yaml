@@ -1,0 +1,87 @@
+# ─── Ablation Study Configs ─────────────────────────────────────────
+# Each ablation removes or changes one component to measure its contribution.
+# Uses the same data/training/evaluation as train_full.yaml.
+
+_base_: train_full.yaml
+
+ablations:
+  # Full model (reference)
+  full_model:
+    note: "Complete ICOWM with all components"
+
+  # A1: No OIC loss
+  no_oic:
+    losses:
+      lambda_oic: 0.0
+    note: "Remove OIC consistency loss"
+
+  # A2: No factorization (single latent)
+  no_factorization:
+    model:
+      use_factorization: false
+    losses:
+      lambda_oic: 0.0
+      lambda_vis: 0.0
+      lambda_nuis: 0.0
+    note: "Single latent (no vis/amodal split)"
+
+  # A3: No visible-channel sensitivity loss  
+  no_vis_loss:
+    losses:
+      lambda_vis: 0.0
+    note: "Remove visible sensitivity loss"
+
+  # A4: No reappearance loss
+  no_reappearance:
+    losses:
+      lambda_reapp: 0.0
+    note: "Remove reappearance recovery loss"
+
+  # A5: No nuisance channel
+  no_nuisance:
+    model:
+      use_nuisance: false
+    losses:
+      lambda_nuis: 0.0
+    note: "Remove nuisance latent channel"
+
+  # A6: No memory bank
+  no_memory:
+    model:
+      use_memory: false
+    note: "Remove memory bank"
+
+  # A7: No severity curriculum
+  no_curriculum:
+    intervention:
+      curriculum:
+        enabled: false
+    note: "Uniform severity from epoch 0"
+
+  # A8: No reconstruction decoder
+  no_decoder:
+    model:
+      use_decoder: false
+    losses:
+      lambda_recon: 0.0
+    note: "Remove decoder/reconstruction loss"
+
+  # A9: MSE instead of cosine for OIC
+  oic_mse:
+    losses:
+      oic_mode: "mse"
+    note: "Use MSE instead of cosine similarity for OIC"
+
+  # A10: Smaller model (convnet encoder, latent_dim=128)
+  small_model:
+    model:
+      encoder_type: "convnet"
+      encoder_dim: 256
+      latent_dim: 128
+      dynamics:
+        hidden_dim: 256
+        num_layers: 1
+    data:
+      resolution: 64
+      batch_size: 32
+    note: "Smaller model for efficiency comparison"

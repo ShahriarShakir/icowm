@@ -1,0 +1,31 @@
+# Stage 2 training: add memory bank + policy head + planning consistency
+# Resume from stage 1 checkpoint
+
+_base_: "base.yaml"
+
+model:
+  use_factorization: true
+  use_nuisance: true
+  use_memory: true
+  use_policy_head: true
+
+  policy_head:
+    mode: "value"
+    action_dim: 4
+    hidden_dim: 128
+
+losses:
+  lambda_pred: 1.0
+  lambda_oic: 2.0
+  lambda_vis: 0.5
+  lambda_reapp: 1.0
+  lambda_nuis: 0.1
+  lambda_plan: 0.5
+
+training:
+  epochs: 100
+  lr: 1.0e-4
+  resume_from: "outputs/checkpoints/stage1_factorization/best.pt"
+
+logging:
+  run_name: "stage2_full"

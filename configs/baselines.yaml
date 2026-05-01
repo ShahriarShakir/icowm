@@ -1,0 +1,36 @@
+# ─── Baseline Comparison Configs ────────────────────────────────────
+# Each baseline uses the SAME data pipeline and evaluation protocol.
+# Only the model and loss configuration differs.
+
+# ── Shared baseline data/eval settings ──
+_base_: train_full.yaml
+
+# Overrides for baselines (no factorization-specific losses)
+losses:
+  lambda_pred: 1.0
+  lambda_oic: 0.0        # NO OIC for baselines
+  lambda_vis: 0.0         # NO vis disentanglement
+  lambda_reapp: 0.0       # NO reappearance
+  lambda_nuis: 0.0        # NO nuisance
+  lambda_plan: 0.0
+  lambda_recon: 1.0       # baselines use reconstruction
+  pred_mode: "mse"
+  oic_mode: "cosine"
+
+# ── Vanilla World Model ──
+baseline_vanilla:
+  model_type: "vanilla"
+
+# ── RSSM (Dreamer-style) ──
+baseline_rssm:
+  model_type: "rssm"
+
+# ── Augmented World Model ──
+baseline_augmented:
+  model_type: "augmented"
+
+# ── Contrastive World Model ──
+baseline_contrastive:
+  model_type: "contrastive"
+  losses:
+    lambda_recon: 0.0   # contrastive has no decoder

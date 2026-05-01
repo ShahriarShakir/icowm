@@ -1,0 +1,30 @@
+# Small model config for quick iteration / debugging
+# Inherits from base.yaml, overrides model dimensions
+
+_base_: "base.yaml"
+
+model:
+  encoder_type: "convnet"
+  encoder_dim: 128
+  latent_dim: 64
+  use_factorization: true
+  use_nuisance: false
+  use_memory: false
+  use_policy_head: false
+
+  dynamics:
+    type: "gru"
+    hidden_dim: 128
+    num_layers: 1
+
+data:
+  clip_length: 8
+  resolution: 64
+  batch_size: 16
+
+training:
+  epochs: 20
+  lr: 1.0e-3
+
+logging:
+  run_name: "model_small"

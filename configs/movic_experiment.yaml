@@ -1,0 +1,86 @@
+# ─── ICOWM MOVi-C Experiment Config ─────────────────────────────────
+# MOVi-C: Multi-Object Video from Kubric (Greff et al., CVPR 2022)
+# Standard benchmark with realistic textures and natural occlusions
+_base_: base.yaml
+
+seed: 42
+
+experiment:
+  name: "movic_experiment"
+  description: "ICOWM trained and evaluated on MOVi-C 128x128"
+
+data:
+  dataset: "npz"
+  data_dir: "./data/movi_c_128"
+  clip_length: 16
+  frame_stride: 1
+  resolution: 128
+  channels: 3
+  batch_size: 16
+  num_workers: 8
+  pin_memory: true
+
+model:
+  encoder_type: "resnet18"
+  encoder_dim: 512
+  latent_dim: 256
+  use_factorization: true
+  use_nuisance: true
+  use_memory: true
+  use_policy_head: false
+  use_decoder: true
+
+  decoder:
+    type: "upconv"
+
+  dynamics:
+    type: "gru"
+    hidden_dim: 512
+    num_layers: 2
+    action_dim: 0
+    action_conditioned: false
+
+  memory:
+    capacity: 128
+    key_dim: 256
+    retrieval_threshold: 0.3
+
+intervention:
+  types:
+    - "static_rectangle"
+    - "moving_occluder"
+    - "blob_cutout"
+    - "texture_overlay"
+    - "partial_reveal"
+  severity_min: 0.1
+  severity_max: 0.7
+  curriculum:
+    enabled: true
+    warmup_epochs: 10
+
+loss:
+  pred_weight: 1.0
+  oic_weight: 2.0
+  vis_weight: 0.5
+  reapp_weight: 1.0
+  nuis_weight: 0.1
+  recon_weight: 0.5
+  oic_mode: "cosine"
+
+training:
+  epochs: 200
+  optimizer: "adamw"
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+  warmup_steps: 1000
+  scheduler: "cosine"
+  grad_clip: 1.0
+  mixed_precision: true
+  save_every: 10
+  eval_every: 5
+  log_every: 50
+
+output:
+  base_dir: "./outputs/movic_experiment"
+  save_checkpoints: true
+  save_best: true

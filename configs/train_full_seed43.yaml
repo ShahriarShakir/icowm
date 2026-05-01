@@ -1,0 +1,10 @@
+_base_: train_full.yaml
+seed: 43
+paths:
+  output_dir: "./outputs/full_training_seed43"
+  checkpoint_dir: "./outputs/full_training_seed43/checkpoints"
+  log_dir: "./outputs/full_training_seed43/logs"
+  figure_dir: "./outputs/full_training_seed43/figures"
+  table_dir: "./outputs/full_training_seed43/tables"
+logging:
+  run_name: "full_resnet18_movic_128_seed43"
